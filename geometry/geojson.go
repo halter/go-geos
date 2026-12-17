@@ -39,7 +39,7 @@ func (g *Geometry) AsGeoJSON() ([]byte, error) {
 }
 
 // MarshalJSON implements encoding/json.Marshaler.
-func (g *Geometry) MarshalJSON() ([]byte, error) {
+func (g Geometry) MarshalJSON() ([]byte, error) {
 	sb := &strings.Builder{}
 	sb.Grow(initialStringBufferSize)
 	if err := geojsonWriteGeom(sb, g.Geom); err != nil {
@@ -256,6 +256,11 @@ func geojsonWriteGeom(sb *strings.Builder, geom *geos.Geom) error {
 			return err
 		}
 		for i, n := 0, geom.NumGeometries(); i < n; i++ {
+			if i != 0 {
+				if err := sb.WriteByte(','); err != nil {
+					return err
+				}
+			}
 			if err := geojsonWriteGeom(sb, geom.Geometry(i)); err != nil {
 				return err
 			}
